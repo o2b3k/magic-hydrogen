@@ -1,6 +1,6 @@
 {
   "name": "magicstore-storefront",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Build professional MagicStore storefronts on the Storefront API v2 SDK: scaffold, design direction per merchant, theme sections, plain ru/uz/en copy and screenshot verification. Bundles the frontend-design, ui-ux-pro-max, impeccable, design-taste-frontend and humanizer skills.",
   "author": {
     "name": "MagicStore"

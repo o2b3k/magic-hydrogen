@@ -3,7 +3,8 @@ name: storefront-verify
 description: >-
   Look at the storefront before calling visual work done: build it, run it against the real shop,
   screenshot every page type at phone and desktop width, check the screenshots against the
-  `storefront-design` pre-flight and the Web Interface Guidelines, fix, repeat. Use after any change
+  `storefront-design` pre-flight and the Web Interface Guidelines, score home, collection and
+  product with `impeccable` against a quality gate, fix, repeat. Use after any change
   to how the storefront looks or behaves (a design, a restyle, a new section or component), and
   whenever asked to "check", "verify", "screenshot" or "show" the storefront.
 ---
@@ -79,13 +80,38 @@ For every screenshot, against `storefront-design`'s pre-flight:
 - Every word reads as `storefront-copy` asks: plain, in all three languages, nothing cut off in the
   longest one.
 
-Then run a `web-interface-guidelines` review of the files you changed. When the `impeccable` skill
-is installed (the `magicstore-storefront` plugin), also run its `critique` on the home page and one
-collection page; apply what fits `storefront-design`, ignore what it overrides.
+Then run a `web-interface-guidelines` review of the files you changed.
 
-## 5. Fix and repeat
+## 5. Quality gate
 
-Fix what you found, rebuild, re-shoot only the affected pages. At most three rounds; if something
-still fails after that, report it with the screenshot's path instead of looping.
+Looking is not judging. After a design, a redesign or a restyle of the home, score the three pages a
+buyer judges a store by: the **home**, a **collection** and a **product**, on the running storefront
+(`http://localhost:3100/…`), at 390 and 1280. A fix to one component needs only §4.
 
-Finish with a short report: pages checked, at which widths, what was fixed, what is left.
+- **Score with `impeccable`'s `critique`**, one run per page, as a delegated run: no questions to the
+  user and no snapshot needed; its report header names the mode. When `impeccable` is not installed,
+  say once how to get it (`/plugin marketplace add o2b3k/magic-hydrogen`, then
+  `/plugin install magicstore-storefront@magicstore`) and score the same pages yourself: Nielsen's ten
+  heuristics 0–4 plus the `storefront-design` pre-flight, with the report marked `no impeccable`.
+- **Filter the findings through `storefront-design`.** A finding its Overrides forbid (a creative
+  checkout, invented trust signals, a palette for the accent, motion on a product page) is recorded as
+  `override` and not fixed.
+- **With a given reference** (`storefront-design` §6.2): put the home and product screenshots beside the
+  `ref-*` ones at both widths. Each item of the reference read's "Taking" list that still differs is a
+  P2 finding.
+- **Against the research** (§6.1): every idea the research read took for this shop is in place,
+  and the home does not read as a copy of any one researched site (put it beside each). A missing
+  idea is P2; a near copy is P1.
+- **The gate passes** when each of the three pages has a Design Health Score of at least 70% of its
+  applicable maximum (28/40, the "Good" band), no open P0 or P1 finding (overrides aside), and the
+  `storefront-design` pre-flight ticked.
+
+## 6. Fix and repeat
+
+Fix P0 and P1 first, then the P2 findings that fit `storefront-design`. Rebuild, re-shoot, and
+re-score only the pages a fix touched. At most **five rounds**. The work is done only when the gate
+passes; after five rounds below it, stop and report it as not passed, with the scores, the open
+findings and the screenshots' paths. Never call it done below the gate.
+
+Finish with a short report: pages checked and at which widths; the score of each gated page per
+round (`home 24 → 29 → 31/40`); what was fixed; the overrides; what is left.

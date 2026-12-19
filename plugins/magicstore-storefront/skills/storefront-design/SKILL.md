@@ -27,9 +27,10 @@ The design skills work together (all in `.claude/skills/`):
 - **`ui-ux-pro-max`** (in the `magicstore-storefront` plugin only; skip it when absent) is a
   lookup: styles, font pairings and UX rules by product category (`scripts/search.py "<category>"
 --domain style|typography|ux`). Its palettes never become brand colors (Section 2).
-- **`impeccable`** (in the plugin only; skip it when absent) is a second pair of eyes: run its
-  `critique` / `audit` on the home page and one collection, then `polish`, inside
-  `storefront-verify`. It never changes the flows of the cart, checkout or account.
+- **`impeccable`** (in the plugin only) is the judge: its `critique` scores the home, a
+  collection and a product in `storefront-verify`'s quality gate, which a design must pass. Without
+  the plugin the gate runs on its own rubric and says so. It never changes the flows of the cart,
+  checkout or account.
 - **`storefront-copy`**: every buyer-facing word (headings, buttons, empty states, SEO fallbacks),
   in ru, uz and en, finished with `humanizer`.
 - **`web-interface-guidelines`**: keyboard, focus, forms, touch targets. Apply it to every
@@ -96,10 +97,12 @@ Every page handles its empty, error and not-found states (see `PAGES.md`). The p
 about how pages look.
 
 **Header.** Logo or wordmark, top collections, search, account, cart with a live count. One line at
-desktop. On mobile: logo, search, cart visible; the rest in a menu. Sticky is fine; the header stays
-at most 64px high on mobile.
+desktop (the starter: a catalog button with a mega menu and a category bar from 1280px). On mobile:
+logo, search, cart visible; the rest in a menu and the bottom tab bar
+(`components/navigation/tab-bar.tsx`). Sticky is fine; the header stays at most 64px high on
+mobile. Breakpoints are the tokens' contract: 768px and 1280px (`DESIGN.md`).
 
-**Product card** (`components/product-grid.tsx`). Image with a fixed aspect ratio (no layout
+**Product card** (`components/product-card.tsx`, laid out by `components/product-grid.tsx`). Image with a fixed aspect ratio (no layout
 shift), title (at most 2 lines), price via `<Money>`, `compareAtPrice` struck through when present.
 Badges come only from data: `isNew`, a `compareAtPrice` above `price`, `preOrder`,
 `availableForSale: false`. At most two badges. `rating` only when present, with its real value.
@@ -153,6 +156,67 @@ storefront asks for it. If you add Motion, use it only in `'use client'` leaf co
 page and content pages. Fonts via `next/font`. Before importing any package, check `package.json`
 (taste skill Section 3.F).
 
+## 6. References: given and researched
+
+A design starts from what the best stores of the category already do, not from a blank page. There
+are two kinds of reference:
+
+- **Given**: a site or screenshots the merchant points at ("like this"), often their current site.
+  It is the target: the result should come close to it.
+- **Researched**: strong stores of the same category you find yourself. They are a source of ideas,
+  never a target: the result must not look like any one of them.
+
+Without a given reference, research 4–6 sites. With one, research 2–3 more for breadth.
+
+### 6.1 Research
+
+1. **Know what to look for**, from the design read (Section 1): category, audience, price level,
+   region. Write the queries in the languages the buyers search in (ru, uz, en).
+2. **Find candidates** with web search: half category leaders anywhere ("best <category> online
+   store design", "<category> brand ecommerce site"), half the region's own stores ("<категория>
+   интернет-магазин Ташкент", "<категория> интернет-магазин"). Keep only single-brand or
+   single-shop storefronts that are live; skip marketplaces and aggregators (Uzum, Wildberries,
+   Ozon, Amazon), template demo pages, sites that need a login and sites that refuse automated
+   browsers. Never this merchant's direct local competitor as the main source of a motif.
+3. **Capture each**: home and one product page at 390×844 and 1280×800, full page, into
+   `.screenshots/research/<site>-<page>-<width>.png` (`storefront-verify` §3 says how). Open each
+   one and look at it. A site that fails to load is replaced, not retried.
+4. **Read across them** and write the research read into `DESIGN.md`, under the design read:
+
+   | Site | Section order | Type | Density | Signature motif | Product card |
+   | ---- | ------------- | ---- | ------- | --------------- | ------------ |
+
+   Then three lines: **Category standard** (what most of them do: buyers expect it), **Ideas for
+   this shop** (at most three, each from a different site, each mapped to a kit section or a new
+   theme section), **Not for this shop** (what does not fit its data, audience or these rules).
+
+No web search or browser tool in this session: say so once and design from Sections 1–5 and the
+given reference alone.
+
+### 6.2 A given reference
+
+Capture it the same way into `.screenshots/ref-<page>-<width>.png`, then write the reference read:
+
+> Reference: _url or files_. Taking: _section order and rhythm_, _type character_ (serif or grotesk
+> display, weights, case, spacing), _density and whitespace_, _radius, card style, image treatment_,
+> _one signature motif_. Leaving: _what does not fit this shop or these rules_.
+
+### 6.3 Take ideas, never identity
+
+Both kinds follow the same line:
+
+| Take                                                                                         | Never take                                                                                                                                                                                   |
+| -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The order and rhythm of the home, mapped to the section kit (`DESIGN.md`) and theme sections | Its colors written into code: the accent stays `shop.branding` (Section 2). If it is the merchant's own site and its colors differ from `branding`, say so in the report: the admin fixes it |
+| Type character: a serif or grotesk display face, weights, letter-spacing, case               | Its font files, unless the font is free and covers Cyrillic and Uzbek Latin (Overrides)                                                                                                      |
+| Density, whitespace, corner radius, card style, image ratio                                  | Its images, logos, illustrations, brand name, slogans or text                                                                                                                                |
+| One signature motif: a dark band, an oversized wordmark, numbered steps                      | A copy of another company's site: the result must read as this merchant's store                                                                                                              |
+| How its product card, header and catalog button work                                         | Claims it makes that this shop's data does not back: "original only", delivery promises, ratings                                                                                             |
+
+From researched sites take patterns, never a page: no layout copied section for section, no
+markup, CSS or code read from them. The research read names where each idea came from, so anyone
+can check that the result is this merchant's own store.
+
 ## Overrides
 
 Where `design-taste-frontend`, `frontend-design`, `ui-ux-pro-max` or `impeccable` say otherwise, this is
@@ -168,7 +232,7 @@ what applies here:
 | 5: sticky-stack, horizontal pan, GSAP                   | Home and content pages only. Never on collection, product, cart or checkout pages.                                                                                                                                                 |
 | 6.C / 8: dark mode mandatory                            | One theme per store, chosen from `branding` (Theme Lock still holds). Add a dark variant only if the brand colors pass contrast in it.                                                                                             |
 | 3.A: Tailwind v4 + Motion by default                    | Section 5 here.                                                                                                                                                                                                                    |
-| 12: block library files                                 | Ignore: blocks are not shipped with this storefront.                                                                                                                                                                               |
+| 12: block library files                                 | Ignore it: this storefront's blocks are its section kit (`DESIGN.md`, Section kit) and theme sections.                                                                                                                             |
 | Urgency: countdowns, "only N left", "X people viewing"  | Only from data: the deal-of-day and flash-sale sections' end dates, `quantityAvailable`. Never invented.                                                                                                                           |
 | `frontend-design`: 4–6 hex palette in the design plan   | The plan names neutrals and surfaces only. The accent is `branding.colors.main` at runtime (Section 2); the plan says how it is used, not which color it is.                                                                       |
 | `frontend-design`: placeholder copy when none is given  | Never. Real data from the API; buyer-facing words follow `storefront-copy`.                                                                                                                                                        |
@@ -182,6 +246,8 @@ what applies here:
 Before calling a design done, tick every box:
 
 - [ ] Design read written; category and audience taken from the catalog.
+- [ ] The research read (and the reference read, when one was given) is in `DESIGN.md`, and
+      nothing of any site's identity was taken (Section 6).
 - [ ] Brand colors read from `shop.branding` at runtime; every token has a fallback for `null`.
 - [ ] Contrast AA for text on accent, on the header and on badges, checked with light, dark and
       saturated accents.
@@ -189,6 +255,7 @@ Before calling a design done, tick every box:
       (hero banner or first product image) is not lazy-loaded.
 - [ ] No invented data: prices, badges, ratings, reviews, stock, urgency, customer logos.
 - [ ] Money only through `<Money>` / `formatMoney`.
+- [ ] One `h1` per page: on the home, either `showcase-hero` or `hero`, never both.
 - [ ] Home: merchant-managed — every section type from `api.home()` renders, in the merchant's
       order; custom — every block reads real API data and hides when that read is empty.
 - [ ] Product page: price and add to cart visible without scrolling at 390×844.
